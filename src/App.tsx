@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Dimension, TestConfig } from './schema/types';
 import { demoConfig } from './schema/demo';
-import { validateConfig } from './schema/validate';
+import { hasBlockingIssue, validateConfig } from './schema/validate';
 import { downloadJson, loadProject, readJsonFile, saveProject } from './storage';
+import { loadPublishedId } from './creatorKey';
+import { PublishDialog } from './editor/PublishDialog';
 import { RuntimeShell } from './runtime/RuntimeShell';
 import { MetaEditor } from './editor/MetaEditor';
 import { DimensionEditor } from './editor/DimensionEditor';
@@ -35,6 +37,8 @@ export default function App() {
   const [previewKey, setPreviewKey] = useState(0);
   const [showPreview, setShowPreview] = useState(true);
   const [toast, setToast] = useState('');
+  const [showPublish, setShowPublish] = useState(false);
+  const [publishedId] = useState<string | null>(() => loadPublishedId());
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -118,10 +122,10 @@ export default function App() {
           </button>
           <button
             className="btn btn--sm btn--primary"
-            disabled
-            title="发布到网址并收集答题数据，是第二批功能"
+            onClick={() => setShowPublish(true)}
+            title="发布到网址，答题结果会自动记录下来"
           >
-            发布（第二批）
+            {publishedId ? '更新发布' : '发布'}
           </button>
         </div>
 
@@ -187,6 +191,15 @@ export default function App() {
           </aside>
         )}
       </div>
+
+      {showPublish && (
+        <PublishDialog
+          config={config}
+          blocked={hasBlockingIssue(issues)}
+          onClose={() => setShowPublish(false)}
+          onNotify={setToast}
+        />
+      )}
 
       {toast && <div className="toast">{toast}</div>}
     </div>
