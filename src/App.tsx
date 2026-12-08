@@ -14,12 +14,12 @@ import { IssueList } from './editor/IssueList';
 
 type Tab = 'meta' | 'dimension' | 'question' | 'personality' | 'check';
 
-const TABS: Array<{ id: Tab; label: string }> = [
-  { id: 'meta', label: '基本信息' },
-  { id: 'dimension', label: '维度' },
-  { id: 'question', label: '题目' },
-  { id: 'personality', label: '人格' },
-  { id: 'check', label: '检查' },
+const TABS: Array<{ id: Tab; no: string; label: string; en: string }> = [
+  { id: 'meta', no: '01', label: '基本信息', en: 'META' },
+  { id: 'dimension', no: '02', label: '维度', en: 'AXES' },
+  { id: 'question', no: '03', label: '题目', en: 'QUESTIONS' },
+  { id: 'personality', no: '04', label: '人格', en: 'PERSONAS' },
+  { id: 'check', no: '05', label: '检查', en: 'CHECK' },
 ];
 
 const TAB_SUBTITLE: Record<Tab, string> = {
@@ -57,6 +57,7 @@ export default function App() {
 
   const issues = useMemo(() => validateConfig(config), [config]);
   const errorCount = issues.filter((i) => i.level === 'error').length;
+  const currentTab = TABS.find((t) => t.id === tab) ?? TABS[0];
 
   const counts: Record<Tab, string> = {
     meta: '',
@@ -98,7 +99,14 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <div className="topbar__brand">
-          XXTI <span>编辑器</span>
+          <svg className="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" fill="#111111" />
+            <circle cx="12" cy="12" r="7" fill="#ffd23f" />
+            <path d="M15 29 L29 29 L22 16 Z" fill="#16c7b0" />
+            <rect x="3" y="22" width="7" height="7" fill="#ff8fb8" />
+          </svg>
+          <span className="brand__name">XXTI</span>
+          <span className="brand__sub">编辑器</span>
         </div>
         <div className="topbar__status">{savedAt ? `已自动保存 ${savedAt}` : '编辑内容会自动保存在这台电脑上'}</div>
         <div className="topbar__spacer" />
@@ -150,39 +158,54 @@ export default function App() {
               className={`nav__item${tab === t.id ? ' is-active' : ''}`}
               onClick={() => setTab(t.id)}
             >
-              <span>{t.label}</span>
+              <span className="nav__no">{t.no}</span>
+              <span className="nav__label">{t.label}</span>
               {counts[t.id] && <span className="nav__count">{counts[t.id]}</span>}
             </button>
           ))}
 
           <div style={{ flex: 1 }} />
-          <button className="nav__item" onClick={handleReset}>
-            <span className="muted">恢复示例内容</span>
+          <div className="nav__deco" aria-hidden="true">
+            <i className="nav__deco-a" />
+            <i className="nav__deco-b" />
+            <i className="nav__deco-c" />
+          </div>
+          <button className="nav__item nav__item--ghost" onClick={handleReset}>
+            <span className="nav__label muted">恢复示例内容</span>
           </button>
         </nav>
 
         <main className="work">
-          <div className="work__head">
-            <h1 className="work__title">{TABS.find((t) => t.id === tab)?.label}</h1>
-            <span className="work__sub">{TAB_SUBTITLE[tab]}</span>
-          </div>
+          <div className="work__inner">
+            <div className="work__head">
+              <div className="work__no">{currentTab.no}</div>
+              <div className="work__titles">
+                <div className="work__kicker">{currentTab.en}</div>
+                <h1 className="work__title">{currentTab.label}</h1>
+              </div>
+              <p className="work__sub">{TAB_SUBTITLE[tab]}</p>
+            </div>
 
-          {tab === 'meta' && (
-            <MetaEditor
-              meta={config.meta}
-              onChange={(patch) => setConfig({ ...config, meta: { ...config.meta, ...patch } })}
-            />
-          )}
-          {tab === 'dimension' && (
-            <DimensionEditor dimensions={config.dimensions} onChange={updateDimensions} />
-          )}
-          {tab === 'question' && <QuestionEditor config={config} onChange={setConfig} />}
-          {tab === 'personality' && <PersonalityEditor config={config} onChange={setConfig} />}
-          {tab === 'check' && <IssueList issues={issues} />}
+            {tab === 'meta' && (
+              <MetaEditor
+                meta={config.meta}
+                onChange={(patch) => setConfig({ ...config, meta: { ...config.meta, ...patch } })}
+              />
+            )}
+            {tab === 'dimension' && (
+              <DimensionEditor dimensions={config.dimensions} onChange={updateDimensions} />
+            )}
+            {tab === 'question' && <QuestionEditor config={config} onChange={setConfig} />}
+            {tab === 'personality' && <PersonalityEditor config={config} onChange={setConfig} />}
+            {tab === 'check' && <IssueList issues={issues} />}
+          </div>
         </main>
 
         {showPreview && (
           <aside className="preview">
+            <i className="deco deco--circle" aria-hidden="true" />
+            <i className="deco deco--tri" aria-hidden="true" />
+            <i className="deco deco--sq" aria-hidden="true" />
             <div className="phone">
               <div className="phone__screen">
                 <RuntimeShell key={previewKey} config={config} />
