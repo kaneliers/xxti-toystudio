@@ -67,12 +67,12 @@ npm run dev        # 终端 2：前端，端口 5178
 
 ```bash
 npx wrangler login                        # 浏览器里授权
-npx wrangler d1 create xxti-studio        # 建远程数据库，把返回的 database_id 填进 wrangler.toml
+npx wrangler d1 create xxti-toystudio        # 建远程数据库，把返回的 database_id 填进 wrangler.toml
 npm run db:init:remote                    # 在远程库建表
 npm run deploy                            # 构建并上传
 ```
 
-第一次 `npm run deploy` 会问是否创建 Pages 项目，选是，项目名用 `xxti-studio`。
+第一次 `npm run deploy` 会问是否创建 Pages 项目，选是，项目名用 `xxti-toystudio`。
 之后每次重新发布配置只需 `npm run deploy`，或者改完内容在编辑器里点「更新发布」（不用重新部署）。
 
 免费额度：每天 10 万次请求、D1 存储 5GB，这类小测试完全用不完。

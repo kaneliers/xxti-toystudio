@@ -1,10 +1,10 @@
-name = "xxti-studio"
+name = "xxti-toystudio"
 compatibility_date = "2025-06-01"
 pages_build_output_dir = "./dist"
 
-# 部署前执行：npx wrangler d1 create xxti-studio
+# 部署前执行：npx wrangler d1 create xxti-toystudio
 # 把返回的 database_id 填到下面，本地开发不需要改
 [[d1_databases]]
 binding = "DB"
-database_name = "xxti-studio"
+database_name = "xxti-toystudio"
 database_id = "00000000-0000-0000-0000-000000000000"

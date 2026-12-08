@@ -1,6 +1,6 @@
 import type { TestConfig } from './schema/types';
 
-const STORAGE_KEY = 'xxti-studio:v1:project';
+const STORAGE_KEY = 'xxti-toystudio:v1:project';
 
 export function loadProject(): TestConfig | null {
   try {

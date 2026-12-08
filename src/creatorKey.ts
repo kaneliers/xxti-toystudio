@@ -1,5 +1,5 @@
-const KEY_STORAGE = 'xxti-studio:v1:creator-key';
-const PUBLISHED_STORAGE = 'xxti-studio:v1:published-id';
+const KEY_STORAGE = 'xxti-toystudio:v1:creator-key';
+const PUBLISHED_STORAGE = 'xxti-toystudio:v1:published-id';
 
 export function isCreatorKey(value: string): boolean {
   return /^[a-f0-9]{32}$/i.test(value.trim());
