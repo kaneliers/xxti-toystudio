@@ -113,3 +113,14 @@ migrations/     数据库表结构
 ```
 
 改结构前先看 `src/schema/types.ts`，那是配置的合同。
+
+## 许可证
+
+[MIT](LICENSE)。可以自由使用、修改、商用，保留版权声明即可。
+
+## 一点提醒
+
+MBTI（Myers-Briggs Type Indicator）是 Myers-Briggs 公司的注册商标。
+本项目自身不使用该名称，也不包含任何官方题库；但如果你基于它做对外产品，
+请不要把产品命名为「MBTI 测试」，也不要暗示与该公司有合作。
+
