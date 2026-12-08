@@ -64,3 +64,28 @@ export function submitAnswers(
 export function fetchMyTests(key: string): Promise<{ tests: MyTest[] }> {
   return request<{ tests: MyTest[] }>('/api/me/tests', { key });
 }
+
+export interface StatsResponse {
+  test: {
+    id: string;
+    title: string;
+    updatedAt: number;
+    questionCount: number;
+    personalityCount: number;
+  };
+  total: number;
+  truncated: boolean;
+  codes: Array<{ code: string; name: string; count: number; percent: number }>;
+  daily: Array<{ date: string; count: number }>;
+  questions: Array<{
+    id: string;
+    text: string;
+    answered: number;
+    options: Array<{ id: string; text: string; count: number; percent: number }>;
+  }>;
+  recent: Array<{ createdAt: number; code: string; name: string; similarity: number }>;
+}
+
+export function fetchStats(id: string, key: string): Promise<StatsResponse> {
+  return request<StatsResponse>(`/api/tests/${id}/stats`, { key });
+}

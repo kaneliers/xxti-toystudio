@@ -45,6 +45,14 @@ export const onRequest = async (context: { request: Request; env: Env }): Promis
       return fail('不支持的请求方式', 405);
     }
 
+    // /api/tests/:id/stats
+    if (seg[0] === 'tests' && seg.length === 3 && seg[2] === 'stats') {
+      const id = seg[1];
+      if (!isTestId(id)) return fail('测试链接格式不对', 400);
+      if (request.method === 'GET') return getStats(request, env, id);
+      return fail('不支持的请求方式', 405);
+    }
+
     // /api/me/tests
     if (seg[0] === 'me' && seg[1] === 'tests' && seg.length === 2) {
       if (request.method === 'GET') return listMyTests(request, env);
@@ -173,6 +181,122 @@ async function createSubmission(request: Request, env: Env, id: string): Promise
     code: top?.personality.code ?? '',
     name: top?.personality.name ?? '',
     similarity: top?.similarity ?? 0,
+  });
+}
+
+/**
+ * 统计：只有拿着创作者密钥的人能看。
+ * 逐题分布和每日趋势都在服务端算，前端只负责画。
+ */
+async function getStats(request: Request, env: Env, id: string): Promise<Response> {
+  const key = readCreatorKey(request);
+  if (!key) return fail('缺少创作者密钥，无法查看统计', 401);
+
+  const ownerHash = await sha256Hex(key);
+  const test: any = await env.DB.prepare(
+    'SELECT id, title, owner_hash, config, updated_at FROM tests WHERE id = ?',
+  )
+    .bind(id)
+    .first();
+  if (!test) return fail('测试不存在', 404);
+  if (test.owner_hash !== ownerHash) return fail('这个测试不属于当前密钥', 403);
+
+  const config = JSON.parse(test.config);
+
+  const totalRow: any = await env.DB.prepare(
+    'SELECT COUNT(*) AS c FROM submissions WHERE test_id = ?',
+  )
+    .bind(id)
+    .first();
+  const total = totalRow?.c ?? 0;
+
+  const codeRows: any = await env.DB.prepare(
+    `SELECT result_code AS code, result_name AS name, COUNT(*) AS c
+     FROM submissions WHERE test_id = ?
+     GROUP BY result_code, result_name
+     ORDER BY c DESC`,
+  )
+    .bind(id)
+    .all();
+
+  // 逐题分布需要答案明细，最多取 5000 条，超出时告诉前端是不完整的
+  const sampleRows: any = await env.DB.prepare(
+    `SELECT answers, result_code, result_name, similarity, created_at
+     FROM submissions WHERE test_id = ?
+     ORDER BY created_at DESC LIMIT 5000`,
+  )
+    .bind(id)
+    .all();
+  const records: any[] = sampleRows?.results ?? [];
+
+  const questions = config.questions.map((question: any) => {
+    const counts: Record<string, number> = {};
+    for (const record of records) {
+      let parsed: any = {};
+      try {
+        parsed = JSON.parse(record.answers);
+      } catch {
+        parsed = {};
+      }
+      const value = parsed[question.id];
+      if (typeof value === 'string') counts[value] = (counts[value] ?? 0) + 1;
+    }
+    let answered = 0;
+    for (const value of Object.values(counts)) answered += value;
+    return {
+      id: question.id,
+      text: question.text,
+      answered,
+      options: question.options.map((option: any) => ({
+        id: option.id,
+        text: option.text,
+        count: counts[option.id] ?? 0,
+        percent: answered > 0 ? (counts[option.id] ?? 0) / answered : 0,
+      })),
+    };
+  });
+
+  // 按北京时间的自然日归组，避免 UTC 跨天
+  const dayKey = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Shanghai',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  });
+  const dayCounts: Record<string, number> = {};
+  for (const record of records) {
+    const day = dayKey.format(new Date(record.created_at));
+    dayCounts[day] = (dayCounts[day] ?? 0) + 1;
+  }
+  const daily = Object.keys(dayCounts)
+    .sort()
+    .slice(-14)
+    .map((day) => ({ date: day, count: dayCounts[day] }));
+
+  return json({
+    test: {
+      id: test.id,
+      title: test.title,
+      updatedAt: test.updated_at,
+      questionCount: config.questions.length,
+      personalityCount: config.personalities.length,
+    },
+    total,
+    truncated: total > records.length,
+    codes: (codeRows?.results ?? []).map((row: any) => ({
+      code: row.code,
+      name: row.name,
+      count: row.c,
+      percent: total > 0 ? row.c / total : 0,
+    })),
+    daily,
+    questions,
+    recent: records.slice(0, 20).map((record: any) => ({
+      createdAt: record.created_at,
+      code: record.result_code,
+      name: record.result_name,
+      similarity: record.similarity,
+    })),
   });
 }
 

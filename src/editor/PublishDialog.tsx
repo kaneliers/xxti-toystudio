@@ -158,6 +158,14 @@ export function PublishDialog({
                 <a className="btn btn--sm" href={url} target="_blank" rel="noreferrer">
                   打开看看
                 </a>
+                <a
+                  className="btn btn--sm"
+                  href={`${window.location.origin}/d/${publishedId ?? ''}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  查看统计
+                </a>
               </div>
             </div>
           )}
@@ -175,6 +183,14 @@ export function PublishDialog({
                   >
                     复制链接
                   </button>
+                  <a
+                    className="btn btn--sm"
+                    href={`${window.location.origin}/d/${item.id}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    统计
+                  </a>
                 </div>
               ))}
             </div>
